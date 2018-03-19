@@ -1,4 +1,4 @@
-This guide explains how to create an extractor object to extract content from a web domain that is not yet supported by the Downloader For Reddit.
+This guide explains how to create an extractor to extract content from a web domain that is not yet supported by the Downloader For Reddit.
 
 ## Before You Start
 * Please be familiar with the python language.
