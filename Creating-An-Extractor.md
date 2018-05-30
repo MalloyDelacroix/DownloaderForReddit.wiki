@@ -8,7 +8,7 @@ This guide explains how to create an extractor to extract content from a web dom
   * For any websites that require you to register an account in order to get an application key, this key will need to be changed upon being merged.
   Please include this information in your pull request.
 * Do not create extractors for websites that have been banned by reddit, these will not be merged.
-* Please read the [contribution guide]( DownloaderForReddit/CONTRIBUTING.md ).
+* Please read the [contribution guide](  https://github.com/MalloyDelacroix/DownloaderForReddit/blob/master/CONTRIBUTING.md  ).
 
 ## Creating An Extractor
 
