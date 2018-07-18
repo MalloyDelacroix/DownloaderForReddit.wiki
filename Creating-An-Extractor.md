@@ -48,7 +48,7 @@ class WebsiteExtractor(BaseExtractor):
 ```
 
 ### Step 5: Make a class level `url_key` variable
-This is a string that contains some unique identifying text that is contained in every url from the website.  This is how
+This is a list or tuple of strings that contain some unique identifying text that is contained in every url from the website.  This is how
 the extraction runner knows which extractor to use based on the supplied url.
 
 ### Step 6: Override the necessary methods to extract from your website
