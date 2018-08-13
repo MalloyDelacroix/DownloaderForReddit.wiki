@@ -10,8 +10,8 @@
   * Note: If you are using Pycharm: Installing PyQt5 via pip will often times not register with Pycharm.  To get Pycharm to recognize PyQt5 open Settings/Project:DownloaderForReddit/Project Interpreter and add PyQt5 (the same version as listed in requirements.txt) through the gui.  This usually works, but sometimes getting PyQt5 working is a little more involved.
 
 This should have the environment set up.  To test that it is working correctly:
-* cd again into DownloaderForReddit (this is the sub directory "DownloaderForReddit/DownloaderForReddit" where the main.py file is located)
-* Run the main.py
+* Run main.py to launch the application
+* Run python -m unittest to run the tests
 
 *Note if you are not familiar with using PyQt5: to be able to see error messages you must run main.py from your command line/terminal; running in an ide will not display errors.*
 
