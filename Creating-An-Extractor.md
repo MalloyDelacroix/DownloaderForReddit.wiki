@@ -5,8 +5,6 @@ This guide explains how to create an extractor to extract content from a web dom
 * You should also be at least somewhat familiar with the website that you are making the extractor for.
   * Please do your best to learn about any usage restrictions that they may have and follow any rules and or guidelines that they may have about downloading their content.
 * It is preferable to use a websites api if available as opposed to extracting directly from the html.
-  * For any websites that require you to register an account in order to get an application key, this key will need to be changed upon being merged.
-  Please include this information in your pull request.
 * Do not create extractors for websites that have been banned by reddit, these will not be merged.
 * Please read the [contribution guide](  https://github.com/MalloyDelacroix/DownloaderForReddit/blob/master/CONTRIBUTING.md  ).
 
@@ -20,39 +18,49 @@ to extract content.
 
 The VidbleExtractor is a good example of a simple extractor that parses through html to find and extract content links.
 
-The ImgurExtractor is a more complex example which not only uses Imgur's api, but an external package developed by Imgur to aid in interacting
+The ImgurExtractor is a more complex example which Imgur's api and light authentication for interacting
 with the website.  This extractor also shows various error handling techniques that should be used when at all possible.
 
 ### Step 3: Create a new file for your extractor
-This file should be created in the `Extractors` package and should follow the naming scheme `<site>Extractor.py`.
+This file should be created in the `extractors` package and should follow the naming scheme `<site>_extractor.py`.
 
 ### Step 4: Make a new extractor class that subclasses the BaseExtractor class
 Every extractor class is a subclass of the BaseExtractor class.  This provides an easy interface to make sure that content and errors
-are named and handled in a consistent manner and also provides some methods for website interaction.
+are named and handled in a consistent manner and also provides some convenience methods for website interaction.
 
-Your class must take three arguments: `post`, `reddit_object`, and `content_display_only`.  Post is the post taken from reddit 
-that is to be extracted and reddit_object is the user or subreddit it is to be extracted for.  
+Your class must take one argument: `post`.  Post is of the type `database.models.Post` and should contain all of the 
+necessary information for creating a content model. 
 
-The third argument `content_display_only` should default to `False`.  This is a variable only used by the UserFinder class for
-display purposes.
+Other named arguments that `BaseExtractor` will accept are as follows:
+* `comment: database.models.Comment`: Only used by the comment handler to extract content from links in comment text.
+* `url: str`: The url of the content container.
+* `user: database.models.User`: The author of the post that is being extracted
+* `subreddit: database.models.Subreddit`: The subreddit that the content is being extracted from.
+* `significant_reddit_object: database.models.RedditObject`: This is the user or subreddit for which the post was extracted.
+    For example: If a download session is initiated for the user list, each post extracted will have a user and a subreddit
+    associated with it.  Since the download session was initiated for the user list, `significant_reddit_object` in this case
+    would be the user.
+* `creation_date: datetime.datetime`: The datetime at which the post was made to reddit.
+* `count`: The count number that will be applied to the content title.  Used to track the order in which the url occurs
+    in a sequence of urls to be downloaded from the same post so when the title is assigned to the content, there are no
+    conflicts.
 
 These methods must be supplied to the super call of the base extractor.
 
 ```python
-from Extractors.BaseExtractor import BaseExtractor
+from DownloaderForReddit.extractors.base_extractor import BaseExtractor
  
 class WebsiteExtractor(BaseExtractor):
  
-    def __init__(self, post, reddit_object, content_display_only=False):
-        super().__init__(post, reddit_object, content_display_only)
+    def __init__(self, post, **kwargs):
+        super().__init__(post, **kwargs)
 ```
 
 ### Step 5: Make a class level `url_key` variable
-This is a list or tuple of strings that contain some unique identifying text that is contained in every url from the website.  This is how
-the extraction runner knows which extractor to use based on the supplied url.
+This is a list or tuple of strings that contain some unique identifying text that is contained in every url from the website.  
+This is how the extraction runner knows which extractor to use based on the supplied url.
 
 ### Step 6: Override the necessary methods to extract from your website
-
 But first, here are some methods that should not be overridden.  These are methods to handle common functions for you and to aid
 in interacting with websites.
 
@@ -69,19 +77,21 @@ Below is the method declaration and documentation that explains the variables th
 links are extracted from the same url.*
 
 ```python
-    def make_content(self, url, file_name, extension, count=None):
+    def make_content(self, url, extension, count=None, name_modifier=''):
         """
         Takes content elements that are extracted and creates a Content object with the extracted parts and the global
         extractor items, then sends the new Content object to the extracted content list.
         :param url: The url of the content item.
-        :param file_name: The file name of the content item, either the post name or the album id depending on user
-                          settings.
-        :param count: The number in an album sequence that the supplied url belongs.  Used to number the file.
         :param extension: The extension of the supplied url and the url used for the downloaded file.
+        :param count: The number in an album sequence that the supplied url belongs.  Used to number the file.
+        :param name_modifier: A modifier to the name assigned for the content that will be appended after the name.
+                              This can be used to distinguish different parts of a downloaded file if necessary.
+        :return: The content object that was created.
         :type url: str
-        :type file_name: str
-        :type extension: str
         :type count: int
+        :type extension: str
+        :type name_modifier: str
+        :rtype: Content
         """
 ```
 
@@ -92,8 +102,23 @@ This method handles logging, reporting, and cleanup of links that fail to extrac
 Below is the declaration for this method.
 
 ```python
-    def handle_failed_extract(self, message=None, save=False, **kwargs):
-
+    def handle_failed_extract(self, message=None, log=True, log_exception=False, **kwargs):
+        """
+        Handles the logging and output of error messages encountered while extracting content and saves posts if
+        instructed to do so.
+        :param message: Supplied text to describe the error that occurred if necessary.  Will only be added to the end
+                        of the main window output.
+        :param log: Indicates whether this failed extract should be logged or not.  This should be used to prevent
+                    log spamming for extraction errors that are likely to happen very frequently (such as imgur rate
+                    limit error)
+        :param log_exception: If True and log is True, the current exception will be logged if there is one.
+        :param kwargs: These are keyword arguments that are put into the 'extra' dictionary in the log.  These should be
+                       any other parameters that will be helpful in diagnosing problems from the log if an error is
+                       encountered.
+        :type message: str
+        :type log: bool
+        :type log_exception: bool
+        """
 ```
 
 This method has a standard log and output message that indicates a failed extract.  It also logs several extractor parameters 
@@ -112,45 +137,30 @@ Keyword arguments are used to log parameters that will be useful in diagnosing e
 arguments are only used in the log.  Do not supply any of the variables that are supplied in the `get_log_data` method (below)
 as these are called automatically and appear in each log message generated from a BaseExtractor subclass.
 
-Example method use:
-
-```python
-    def rate_limit_exceeded_error(self):
-        message = 'Imgur rate limit exceeded'
-        self.handle_failed_extract(message=message, save=True, imgur_error_message='rate limit exceeded')
-```
-
-In this case we save the post because it failed due to exceeding the rate limit, this is unlikely to happen next time.
-The `imgur_error_message` will appear as text in the log file indicating the message that imgur provided.
-
 #### `get_log_data`
 This method is called automatically to log useful variables and should not be used elsewhere.  It is shown below only as a 
 reference of what variables are logged automatically and need not be supplied as keyword arguments to the `handle_failed_extracts`
 method.
 
 ```python
-    def get_log_data(self):
-        """
-        Returns a loggable dictionary of the extractors current variables to be put into the log.
-        """
-        return {'url': self.url,
-                'user': self.user,
-                'subreddit': self.subreddit,
-                'post_title': self.post_title,
-                'creation_date': self.creation_date,
-                'save_path': self.save_path,
-                'content_display_only': self.content_display_only,
-                'subreddit_save_method': self.subreddit_save_method,
-                'name_downloads_by': self.name_downloads_by,
+        def get_log_data(self):
+            """
+            Returns a loggable dictionary of the extractors current variables to be put into the log.
+            """
+            return {
+                'url': self.url,
+                'user': self.user.name,
+                'subreddit': self.subreddit.name,
+                'post_title': self.post.title,
                 'extracted_content_count': len(self.extracted_content),
-                'failed_extract_message_count': len(self.failed_extract_messages),
-                'failed_extracts_to_save_count': len(self.failed_extracts_to_save)}
+                'extraction_failed': self.failed_extraction,
+            }
 ```
 
-#### `get_filename`
-Used to get the file name of the extracted url depending on the settings from the supplied user or subreddit.  The 
-image/album id should be extracted along with the downloadable url from the extractor you build.  This id should then be
-supplied to this method and the return value used as the `file_name` variable supplied to the `make_content` method.
+#### `make_title`
+Used to get the title  of the created content depending on the settings from the supplied user or subreddit.  All of the
+information needed to create the title based on the user settings should have been supplied in the `__init__` method,
+either taken from the post object or the kwargs supplied.
 
 #### `get_json`
 Used when calling a website api to get the json data from the response.  Returns the json data if available and handles without
