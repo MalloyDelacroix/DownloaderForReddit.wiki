@@ -1,6 +1,6 @@
 ## Steps to setting up a development environment
 
-* Install [python 3.6](https://www.python.org/downloads/) (Be sure to download the latest version)
+* Install [python 3.8](https://www.python.org/downloads/) (Be sure to download the latest version)
 * Install [virtualenv](http://docs.python-guide.org/en/latest/dev/virtualenvs/#lower-level-virtualenv)
 * Fork the master branch of this repo or download the source files into your desired location
 * Open a command line/terminal
