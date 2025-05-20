@@ -10,4 +10,4 @@ You can also easily access this directory from the app by clicking:  File > Open
 
 ## _I'm Drowning In Decision!_
 
-There may be several log files present in this folder. Extraneous log files will have a trailing number (ie: DownloaderForReddit.log.1).  The latest log file will be the one that does not have a trailing number.  This is the log file that will be needed to diagnose your issue.
+There may be several log files present in this folder. Extraneous log files will have a trailing number (ie: DownloaderForReddit.log.1).  **The latest log file will be the one that <ins>does not</ins> have a trailing number.**  This is the log file that will be needed to diagnose your issue.
