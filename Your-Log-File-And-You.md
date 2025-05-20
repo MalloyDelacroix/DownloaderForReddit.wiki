@@ -1,5 +1,3 @@
-# Your Log File And You
-
 The DownloaderForReddit creates a detailed log file to aid in diagnosing issues that users experience.  Since this is a distributed desktop app, the log file is the only way to diagnose most issues happening in your local install.  Almost any issue worth opening on GitHub will require that this log file be uploaded.
 
 ## _But Where?_
